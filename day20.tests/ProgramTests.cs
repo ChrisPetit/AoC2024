@@ -48,4 +48,31 @@ public class ProgramTests
         var result = Program.CountCheats1(Example.ToList(), minimumSaving);
         Assert.Equal(expected, result);
     }
+
+    // The puzzle's breakdown of 20-picosecond cheats that save 50 or more.
+    [Fact]
+    public void TestCheatSavingsPart2()
+    {
+        var expected = new Dictionary<int, int>
+        {
+            [50] = 32, [52] = 31, [54] = 29, [56] = 39, [58] = 25, [60] = 23, [62] = 20,
+            [64] = 19, [66] = 12, [68] = 14, [70] = 12, [72] = 22, [74] = 4, [76] = 3
+        };
+
+        var savings = Program.CheatSavings(Example.ToList(), maxCheatLength: 20)
+            .Where(kv => kv.Key >= 50);
+
+        Assert.Equal(expected.OrderBy(kv => kv.Key), savings.OrderBy(kv => kv.Key));
+    }
+
+    [Theory]
+    [InlineData(76, 3)]
+    [InlineData(74, 7)]     // 4 + 3
+    [InlineData(50, 285)]   // the sum of the whole list above
+    [InlineData(100, 0)]
+    public void TestExamplePart2(int minimumSaving, int expected)
+    {
+        var result = Program.CountCheats2(Example.ToList(), minimumSaving);
+        Assert.Equal(expected, result);
+    }
 }

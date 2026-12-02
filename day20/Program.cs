@@ -10,11 +10,21 @@ public static class Program
 
         var part1 = CountCheats1(lines, minimumSaving: 100);
         Console.WriteLine(part1);
+
+        var part2 = CountCheats2(lines, minimumSaving: 100);
+        Console.WriteLine(part2);
     }
 
     /// <summary>Counts the 2-picosecond cheats that save at least <paramref name="minimumSaving"/> picoseconds.</summary>
     public static int CountCheats1(List<string> lines, int minimumSaving) =>
-        CheatSavings(lines, maxCheatLength: 2)
+        CountCheats(lines, maxCheatLength: 2, minimumSaving);
+
+    /// <summary>Counts the cheats of up to 20 picoseconds that save at least <paramref name="minimumSaving"/> picoseconds.</summary>
+    public static int CountCheats2(List<string> lines, int minimumSaving) =>
+        CountCheats(lines, maxCheatLength: 20, minimumSaving);
+
+    private static int CountCheats(List<string> lines, int maxCheatLength, int minimumSaving) =>
+        CheatSavings(lines, maxCheatLength)
             .Where(kv => kv.Key >= minimumSaving)
             .Sum(kv => kv.Value);
 
