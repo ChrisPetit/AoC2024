@@ -34,4 +34,24 @@ public class ProgramTests
 
         Assert.Equal(expected, triangles);
     }
+
+    [Fact]
+    public void TestExamplePart2()
+    {
+        var result = Program.LanPartyPassword2(Example.ToList());
+        Assert.Equal("co,de,ka,ta", result);
+    }
+
+    // Every pair in the largest set really is connected, as listed in the puzzle.
+    [Fact]
+    public void TestLargestCliqueIsFullyConnectedPart2()
+    {
+        var network = Program.Parse(Example.ToList());
+        var clique = Program.LargestClique(network).ToList();
+
+        Assert.Equal(4, clique.Count);
+        foreach (var a in clique)
+        foreach (var b in clique.Where(b => b != a))
+            Assert.Contains(b, network[a]);
+    }
 }
