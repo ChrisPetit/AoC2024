@@ -62,4 +62,98 @@ public class ProgramTests
 
         Assert.Equal(104, Program.GpsSum(grid, 'O'));
     }
+
+    [Fact]
+    public void TestExamplePart2()
+    {
+        var result = Program.WarehouseWoes2(LargerExample.ToList());
+        Assert.Equal(9021, result);
+    }
+
+    [Fact]
+    public void TestWidenedMapPart2()
+    {
+        string[] expected =
+        [
+            "####################",
+            "##....[]....[]..[]##",
+            "##............[]..##",
+            "##..[][]....[]..[]##",
+            "##....[]@.....[]..##",
+            "##[]##....[]......##",
+            "##[]....[]....[]..##",
+            "##..[][]..[]..[][]##",
+            "##........[]......##",
+            "####################"
+        ];
+
+        var (grid, _) = Program.Parse(LargerExample.ToList());
+        var widened = Program.Widen(grid).Select(row => new string(row)).ToArray();
+
+        Assert.Equal(expected, widened);
+    }
+
+    [Fact]
+    public void TestFinalStateLargerExamplePart2()
+    {
+        string[] expected =
+        [
+            "####################",
+            "##[].......[].[][]##",
+            "##[]...........[].##",
+            "##[]........[][][]##",
+            "##[]......[]....[]##",
+            "##..##......[]....##",
+            "##..[]............##",
+            "##..@......[].[][]##",
+            "##......[][]..[]..##",
+            "####################"
+        ];
+
+        var (grid, moves) = Program.Parse(LargerExample.ToList());
+        var final = Program.SimulateWide(Program.Widen(grid), moves).Select(row => new string(row)).ToArray();
+
+        Assert.Equal(expected, final);
+    }
+
+    // The small example where one box pushes two boxes at once.
+    [Fact]
+    public void TestFinalStateSmallExamplePart2()
+    {
+        string[] input =
+        [
+            "#######",
+            "#...#.#",
+            "#.....#",
+            "#..OO@#",
+            "#..O..#",
+            "#.....#",
+            "#######",
+            "",
+            "<vv<<^^<<^^"
+        ];
+        string[] expected =
+        [
+            "##############",
+            "##...[].##..##",
+            "##...@.[]...##",
+            "##....[]....##",
+            "##..........##",
+            "##..........##",
+            "##############"
+        ];
+
+        var (grid, moves) = Program.Parse(input.ToList());
+        var final = Program.SimulateWide(Program.Widen(grid), moves).Select(row => new string(row)).ToArray();
+
+        Assert.Equal(expected, final);
+    }
+
+    [Fact]
+    public void TestWideGpsCoordinatePart2()
+    {
+        char[][] grid = ["##########".ToCharArray(), "##...[]...".ToCharArray(), "##........".ToCharArray()];
+
+        Assert.Equal(105, Program.GpsSum(grid, '['));
+    }
 }

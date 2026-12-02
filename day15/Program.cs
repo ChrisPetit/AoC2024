@@ -8,6 +8,94 @@ public static class Program
 
         var part1 = WarehouseWoes1(lines);
         Console.WriteLine(part1);
+
+        var part2 = WarehouseWoes2(lines);
+        Console.WriteLine(part2);
+    }
+
+    /// <summary>
+    /// Same moves, but on the widened warehouse where every box is two tiles wide ([]).
+    /// Returns the sum of the boxes' GPS coordinates, measured to the left half ([) of each box.
+    /// </summary>
+    public static long WarehouseWoes2(List<string> lines)
+    {
+        var (grid, moves) = Parse(lines);
+        var finalGrid = SimulateWide(Widen(grid), moves);
+        return GpsSum(finalGrid, '[');
+    }
+
+    /// <summary>Doubles the map's width: # -> ##, O -> [], . -> .., @ -> @.</summary>
+    public static char[][] Widen(char[][] grid)
+    {
+        return grid
+            .Select(row => string.Concat(row.Select(tile => tile switch
+            {
+                '#' => "##",
+                'O' => "[]",
+                '.' => "..",
+                '@' => "@.",
+                _ => throw new FormatException($"Unexpected map tile '{tile}'.")
+            })).ToCharArray())
+            .ToArray();
+    }
+
+    /// <summary>
+    /// Runs the moves on a widened map and returns the final map (the robot is still drawn as @).
+    /// </summary>
+    /// <remarks>
+    /// A push can now fan out: moving up or down into half of a box also moves its other half,
+    /// and that box may push two boxes in the next row. So this collects every tile that has to
+    /// move, starting from the tile in front of the robot and adding both halves of every box it
+    /// reaches. If any of them would move into a wall, nothing moves. Otherwise all collected
+    /// tiles shift one step at once, followed by the robot.
+    /// </remarks>
+    public static char[][] SimulateWide(char[][] grid, string moves)
+    {
+        grid = grid.Select(row => (char[])row.Clone()).ToArray();
+        var (robotX, robotY) = FindRobot(grid);
+
+        foreach (var move in moves)
+        {
+            var (dx, dy) = Direction(move);
+            var toMove = new List<(int X, int Y)> { (robotX, robotY) };
+            var seen = new HashSet<(int X, int Y)> { (robotX, robotY) };
+            var blocked = false;
+
+            for (var i = 0; i < toMove.Count && !blocked; i++)
+            {
+                var (x, y) = toMove[i];
+                var nx = x + dx;
+                var ny = y + dy;
+
+                switch (grid[ny][nx])
+                {
+                    case '#':
+                        blocked = true;
+                        break;
+                    case '[':
+                        if (seen.Add((nx, ny))) toMove.Add((nx, ny));
+                        if (seen.Add((nx + 1, ny))) toMove.Add((nx + 1, ny));
+                        break;
+                    case ']':
+                        if (seen.Add((nx, ny))) toMove.Add((nx, ny));
+                        if (seen.Add((nx - 1, ny))) toMove.Add((nx - 1, ny));
+                        break;
+                }
+            }
+
+            if (blocked) continue;
+
+            // Lift everything first, then put it down one step further, so tiles that move
+            // into each other's old positions don't overwrite one another.
+            var tiles = toMove.Select(p => (p.X, p.Y, Tile: grid[p.Y][p.X])).ToList();
+            foreach (var (x, y, _) in tiles) grid[y][x] = '.';
+            foreach (var (x, y, tile) in tiles) grid[y + dy][x + dx] = tile;
+
+            robotX += dx;
+            robotY += dy;
+        }
+
+        return grid;
     }
 
     /// <summary>
