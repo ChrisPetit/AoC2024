@@ -10,6 +10,53 @@ public static partial class Program
 
         var part1 = ChronospatialComputer1(lines);
         Console.WriteLine(part1);
+
+        var part2 = LowestSelfReplicatingA2(lines);
+        Console.WriteLine(part2);
+    }
+
+    /// <summary>
+    /// Finds the lowest positive starting value of A for which the program outputs a copy of itself.
+    /// </summary>
+    /// <remarks>
+    /// Trying every A is hopeless: a 16-number output needs A to be around 2^45. But programs of
+    /// this kind loop like this: output something based on the lowest bits of A, shift A right by
+    /// 3 bits (adv 3), and jump back while A isn't 0. So the last output depends only on the
+    /// highest 3 bits of A, the one before it on the highest 6 bits, and so on.
+    ///
+    /// That allows building A 3 bits at a time, starting from the end of the program: for each
+    /// candidate prefix, try all 8 values for the next 3 bits and keep those whose output (from
+    /// running the real program) matches the program's last k numbers. Several candidates can
+    /// survive a step, so all of them are kept and the smallest complete one wins.
+    /// </remarks>
+    public static long LowestSelfReplicatingA2(List<string> lines)
+    {
+        var (computer, program) = Parse(lines);
+
+        var candidates = new List<long> { 0 };
+        for (var k = 1; k <= program.Length; k++)
+        {
+            var target = program[^k..];
+            var next = new List<long>();
+
+            foreach (var prefix in candidates)
+            for (var bits = 0; bits < 8; bits++)
+            {
+                var a = prefix * 8 + bits;
+                var output = new Computer(a, computer.B, computer.C).Run(program);
+                if (output.SequenceEqual(target))
+                    next.Add(a);
+            }
+
+            candidates = next;
+        }
+
+        var answer = candidates.Where(a => a > 0).DefaultIfEmpty(-1).Min();
+        if (answer < 0)
+            throw new InvalidOperationException(
+                "No starting value found. The program may not shift A by 3 bits per output like the puzzle's programs do.");
+
+        return answer;
     }
 
     /// <summary>Runs the program with the given registers and returns its output joined with commas.</summary>
