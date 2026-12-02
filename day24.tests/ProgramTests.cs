@@ -88,4 +88,85 @@ public class ProgramTests
         foreach (var (wire, value) in expected)
             Assert.True(values[wire] == value, $"{wire}: expected {value}, got {values[wire]}");
     }
+
+    // The part 2 example is an AND circuit, not an adder, so it checks the swap mechanics:
+    // with z00<->z05 and z01<->z02 swapped back, the circuit computes x AND y for every input.
+    [Fact]
+    public void TestSwapsFixAndCircuitPart2()
+    {
+        string[] gatesText =
+        [
+            "x00 AND y00 -> z05", "x01 AND y01 -> z02", "x02 AND y02 -> z01",
+            "x03 AND y03 -> z03", "x04 AND y04 -> z04", "x05 AND y05 -> z00"
+        ];
+        var (_, gates) = Program.Parse(gatesText.ToList());
+
+        var fixedGates = Program.ApplySwaps(gates, [("z00", "z05"), ("z01", "z02")]);
+
+        for (var x = 0; x < 64; x++)
+        for (var y = 0; y < 64; y++)
+        {
+            var initial = new Dictionary<string, int>();
+            for (var i = 0; i < 6; i++)
+            {
+                initial[$"x{i:D2}"] = (x >> i) & 1;
+                initial[$"y{i:D2}"] = (y >> i) & 1;
+            }
+
+            var z = Program.ReadNumber(Program.Simulate(initial, fixedGates), 'z');
+            Assert.Equal(x & y, z);
+        }
+    }
+
+    // Part 2 has no adder example, so build one: a correct 45-bit ripple-carry adder (same size as
+    // the real input), check that it adds, then swap four pairs of outputs and check the solver
+    // finds exactly those eight wires.
+    [Fact]
+    public void TestBuiltAdderIsCorrectPart2()
+    {
+        var gates = BuildAdder(45);
+        Assert.True(Program.IsAdder(gates, 45));
+        Assert.Empty(Program.SuspiciousWires(gates));
+    }
+
+    [Fact]
+    public void TestFindsFourSwapsInBrokenAdderPart2()
+    {
+        var gates = BuildAdder(45);
+        // Swap a z output with a carry, two partial sums, an AND with a z, and two inner wires.
+        (string, string)[] swaps = [("z07", "car07"), ("sum12", "and12"), ("z30", "and25"), ("mid33", "sum33")];
+        var broken = Program.ApplySwaps(gates, swaps);
+        Assert.False(Program.IsAdder(broken, 45));
+
+        var found = Program.FixAdder(broken, 45, pairCount: 4);
+
+        var expectedWires = swaps.SelectMany(s => new[] { s.Item1, s.Item2 }).Order(StringComparer.Ordinal);
+        var foundWires = found.SelectMany(s => new[] { s.A, s.B }).Order(StringComparer.Ordinal);
+        Assert.Equal(expectedWires, foundWires);
+        Assert.True(Program.IsAdder(Program.ApplySwaps(broken, found), 45));
+    }
+
+    // A ripple-carry adder: bit 0 is a half adder, every other bit a full adder.
+    // Wire names: sum_i = x XOR y, and_i = x AND y, mid_i = sum AND carry-in, car_i = carry-out.
+    private static List<Program.Gate> BuildAdder(int bits)
+    {
+        var gates = new List<Program.Gate>
+        {
+            new("x00", "XOR", "y00", "z00"),
+            new("x00", "AND", "y00", "car00")
+        };
+
+        for (var i = 1; i < bits; i++)
+        {
+            var carryIn = $"car{i - 1:D2}";
+            var carryOut = i == bits - 1 ? $"z{bits:D2}" : $"car{i:D2}";
+            gates.Add(new($"x{i:D2}", "XOR", $"y{i:D2}", $"sum{i:D2}"));
+            gates.Add(new($"sum{i:D2}", "XOR", carryIn, $"z{i:D2}"));
+            gates.Add(new($"x{i:D2}", "AND", $"y{i:D2}", $"and{i:D2}"));
+            gates.Add(new($"sum{i:D2}", "AND", carryIn, $"mid{i:D2}"));
+            gates.Add(new($"and{i:D2}", "OR", $"mid{i:D2}", carryOut));
+        }
+
+        return gates;
+    }
 }
