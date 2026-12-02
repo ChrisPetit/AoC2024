@@ -36,6 +36,39 @@ public class ProgramTests
     }
 
     [Fact]
+    public void TestExamplePart2()
+    {
+        var (bananas, changes) = Program.BestSequence(["1", "2", "3", "2024"]);
+
+        Assert.Equal(23, bananas);
+        Assert.Equal([-2, 1, -1, 3], changes);
+        Assert.Equal(23, Program.MostBananas2(["1", "2", "3", "2024"]));
+    }
+
+    [Theory]
+    [InlineData(1, 7)]
+    [InlineData(2, 7)]
+    [InlineData(3, null)]
+    [InlineData(2024, 9)]
+    public void TestSellingPricePerBuyerPart2(long initial, int? expected)
+    {
+        Assert.Equal(expected, Program.SellingPrice(initial, [-2, 1, -1, 3], Program.SecretsPerDay));
+    }
+
+    [Fact]
+    public void TestFirstTenPricesFrom123Part2()
+    {
+        Assert.Equal([3, 0, 6, 5, 4, 4, 6, 4, 4, 2], Program.Prices(123, 9));
+    }
+
+    // Within 123's first ten prices, the changes -1,-1,0,2 lead to the second 6.
+    [Fact]
+    public void TestSellingAtSixFrom123Part2()
+    {
+        Assert.Equal(6, Program.SellingPrice(123, [-1, -1, 0, 2], 9));
+    }
+
+    [Fact]
     public void TestMixAndPrunePart1()
     {
         Assert.Equal(37, Program.Mix(42, 15));
