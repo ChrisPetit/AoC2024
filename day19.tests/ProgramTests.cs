@@ -37,4 +37,26 @@ public class ProgramTests
         var (patterns, _) = Program.Parse(Example.ToList());
         Assert.Equal(possible, Program.CountWays(design, patterns) > 0);
     }
+
+    [Fact]
+    public void TestExamplePart2()
+    {
+        var result = Program.TotalArrangements2(Example.ToList());
+        Assert.Equal(16, result);
+    }
+
+    [Theory]
+    [InlineData("brwrr", 2)]
+    [InlineData("bggr", 1)]
+    [InlineData("gbbr", 4)]
+    [InlineData("rrbgbr", 6)]
+    [InlineData("ubwu", 0)]
+    [InlineData("bwurrg", 1)]
+    [InlineData("brgr", 2)]
+    [InlineData("bbrgwb", 0)]
+    public void TestWaysPerDesignPart2(string design, long expected)
+    {
+        var (patterns, _) = Program.Parse(Example.ToList());
+        Assert.Equal(expected, Program.CountWays(design, patterns));
+    }
 }

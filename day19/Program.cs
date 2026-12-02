@@ -8,6 +8,16 @@ public static class Program
 
         var part1 = PossibleDesigns1(lines);
         Console.WriteLine(part1);
+
+        var part2 = TotalArrangements2(lines);
+        Console.WriteLine(part2);
+    }
+
+    /// <summary>Adds up the number of different ways each design can be made.</summary>
+    public static long TotalArrangements2(List<string> lines)
+    {
+        var (patterns, designs) = Parse(lines);
+        return designs.Sum(design => CountWays(design, patterns));
     }
 
     /// <summary>Counts the designs that can be made from the available towel patterns.</summary>
