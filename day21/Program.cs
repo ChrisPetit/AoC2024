@@ -25,7 +25,13 @@ public static class Program
 
         var part1 = SumOfComplexities1(codes);
         Console.WriteLine(part1);
+
+        var part2 = SumOfComplexities2(codes);
+        Console.WriteLine(part2);
     }
+
+    /// <summary>Same as part 1, but with 25 robot-operated directional keypads in the chain.</summary>
+    public static long SumOfComplexities2(List<string> codes) => SumOfComplexities(codes, robotDirectionalKeypads: 25);
 
     /// <summary>
     /// Sum over all codes of (fewest presses on my keypad) * (numeric part of the code), with two
