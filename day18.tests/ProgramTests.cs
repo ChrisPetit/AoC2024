@@ -40,4 +40,23 @@ public class ProgramTests
 
         Assert.Equal(expected, grid);
     }
+
+    [Fact]
+    public void TestExamplePart2()
+    {
+        var result = Program.FirstBlockingByte2(Example.ToList(), ExampleSize);
+        Assert.Equal("6,1", result);
+    }
+
+    // After the byte at 1,1 (the 20th) there's still a path; after the next one (6,1) there isn't.
+    [Fact]
+    public void TestPathJustBeforeAndAfterBlockingBytePart2()
+    {
+        var bytes = Program.ParseBytes(Example.ToList());
+        Assert.Equal((1, 1), bytes[19]);
+        Assert.Equal((6, 1), bytes[20]);
+
+        Assert.True(Program.ShortestPath(bytes.Take(20).ToHashSet(), ExampleSize) > 0);
+        Assert.Equal(-1, Program.ShortestPath(bytes.Take(21).ToHashSet(), ExampleSize));
+    }
 }

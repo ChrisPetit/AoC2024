@@ -13,6 +13,41 @@ public static class Program
 
         var part1 = MinimumSteps1(lines, Size, FirstKilobyte);
         Console.WriteLine(part1);
+
+        var part2 = FirstBlockingByte2(lines, Size);
+        Console.WriteLine(part2);
+    }
+
+    /// <summary>
+    /// Returns the coordinates ("X,Y") of the first byte after which the exit can no longer be reached.
+    /// </summary>
+    /// <remarks>
+    /// Bytes only ever get added, so once the exit is cut off it stays cut off. That makes
+    /// "is the exit still reachable after n bytes?" true up to some point and false after it,
+    /// so a binary search over n finds that point with about 12 path searches instead of
+    /// one per byte.
+    /// </remarks>
+    public static string FirstBlockingByte2(List<string> lines, int size)
+    {
+        var bytes = ParseBytes(lines);
+
+        bool Blocked(int count) => ShortestPath(bytes.Take(count).ToHashSet(), size) < 0;
+
+        if (!Blocked(bytes.Count))
+            throw new InvalidOperationException("The exit is still reachable after every byte has fallen.");
+
+        // Find the smallest count for which the exit is blocked.
+        var low = 0;              // not blocked (no bytes at all)
+        var high = bytes.Count;   // blocked
+        while (high - low > 1)
+        {
+            var mid = (low + high) / 2;
+            if (Blocked(mid)) high = mid;
+            else low = mid;
+        }
+
+        var (x, y) = bytes[high - 1];
+        return $"{x},{y}";
     }
 
     /// <summary>
